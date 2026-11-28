@@ -1,0 +1,67 @@
+<div class="card-groups" data-script="initThemeImport">
+  <header>
+    <div>
+      <h1 class="icon-import" data-i18n>Import Theme</h1>
+      <p data-i18n>Install a theme package (.gcmstheme) made with GCMS Theme Builder</p>
+    </div>
+    <div>
+      <a href="#/themes" class="btn btn-secondary outline icon-template" data-i18n>Choose Theme</a>
+    </div>
+  </header>
+  <form class="content-body" id="ti-form" autocomplete="off">
+    <!-- 1. Upload -->
+    <fieldset>
+      <legend class="icon-upload" data-i18n>Theme package</legend>
+      <div class="form-group bottom">
+        <div class="width90">
+          <label for="ti-file" data-i18n>File</label>
+          <span class="form-control icon-upload">
+            <input type="file" id="ti-file" name="package" accept=".gcmstheme">
+          </span>
+        </div>
+        <div>
+          <button type="button" class="btn btn-primary icon-valid fullwidth" id="ti-check" disabled data-i18n>Check package</button>
+        </div>
+      </div>
+      <div class="comment" id="result_ti-file" data-i18n>The package is checked first. Nothing is installed until you confirm.</div>
+      <div class="comment" id="ti-file-info" hidden></div>
+    </fieldset>
+    <!-- 2. Result + plan (filled by initThemeImport) -->
+    <fieldset id="ti-result" hidden>
+      <legend class="icon-list" data-i18n>Check result</legend>
+      <div id="ti-status" role="status" aria-live="polite"></div>
+      <dl class="detail-list" id="ti-plan"></dl>
+      <div id="ti-modules"></div>
+      <div id="ti-messages" role="alert"></div>
+    </fieldset>
+    <!-- 3. Install options (shown when the package can be installed) -->
+    <fieldset id="ti-actions" hidden>
+      <legend class="icon-import" data-i18n>Install theme</legend>
+      <div id="ti-content" hidden>
+        <label for="ti-content-mode" data-i18n>Sample content</label>
+        <span class="form-control icon-list">
+          <select id="ti-content-mode" name="content">
+            <option value="none" data-i18n>Theme only</option>
+            <option value="add" data-i18n>Add the modules this site does not have yet, with their sample content</option>
+            <option value="replace" data-i18n>Add modules and replace menus, text links, statistics and the home page text (for a new site)</option>
+          </select>
+        </span>
+      </div>
+      <div>
+        <input type="checkbox" class="switch" id="ti-activate" name="activate">
+        <label for="ti-activate" data-i18n>Activate the theme after installing</label>
+      </div>
+      <div class="submit">
+        <button type="button" class="btn btn-success icon-import" id="ti-install" data-i18n>Install theme</button>
+      </div>
+    </fieldset>
+    <!-- 4. Installed (shown after a successful install) -->
+    <div id="ti-done" role="status" aria-live="polite" hidden></div>
+    <!-- 5. History -->
+    <fieldset>
+      <legend class="icon-history" data-i18n>Imported themes</legend>
+      <div class="comment" data-i18n>Undo removes the installed theme, brings back the theme it replaced and the theme that was active.</div>
+      <div class="tablebody" id="ti-history"></div>
+    </fieldset>
+  </form>
+</div>
