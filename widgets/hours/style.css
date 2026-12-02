@@ -1,0 +1,52 @@
+/* ========================================
+   Widget Hours — opening hours with "Open now"
+   ======================================== */
+.widget-hours {
+  max-width: 34rem;
+  margin: 0 auto;
+}
+.widget-hours__now {
+  display: inline-block;
+  margin: 0 0 .75rem;
+  padding: .25rem .75rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: .9em;
+}
+.widget-hours__now.is-open {
+  background: #dcfce7;
+  color: #166534;
+}
+.widget-hours__now.is-closed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.widget-hours__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: var(--home-radius, 12px);
+  overflow: hidden;
+}
+.widget-hours__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .65rem 1rem;
+  border-top: 1px solid var(--color-border, #e5e7eb);
+}
+.widget-hours__row:first-child {
+  border-top: 0;
+}
+.widget-hours__row.is-today {
+  font-weight: 700;
+  background: rgba(var(--color-primary-rgb, 37, 99, 235), .08);
+}
+.widget-hours__time {
+  text-align: right;
+}
+.widget-hours__note {
+  margin: .75rem 0 0;
+  color: var(--color-text-secondary, #6b7280);
+}
