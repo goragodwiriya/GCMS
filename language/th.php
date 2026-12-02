@@ -1666,6 +1666,7 @@ return array(
   'Home Content Section' => 'พื้นที่แสดงเนื้อหาจากหน้า Home',
   'Home header alignment' => 'การจัดตำแหน่งส่วนหัวหน้าแรก',
   'home.html: macro {macro} is not allowed' => 'home.html: ไม่อนุญาต macro {macro}',
+  'home.html: the widget {widget} is not on this website — update GCMS to the latest version, then import the theme again' => 'home.html: เว็บนี้ยังไม่มี widget {widget} — อัปเดต GCMS เป็นรุ่นล่าสุดแล้วนำเข้าธีมอีกครั้ง',
   'home.html: {DETAIL} must appear exactly once' => 'home.html: ต้องมี {DETAIL} หนึ่งแห่งพอดี',
   'Homepage' => 'หน้าแรก',
   'Homepage block radius' => 'มุมโค้งบล็อกหน้าแรก',

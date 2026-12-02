@@ -409,7 +409,13 @@ class Package
         if ($name === 'theme/home.html') {
             preg_match_all('/\{[A-Z][A-Z0-9_]*(?:[_\s][^{}<>]*)?\}/', $html, $macros);
             foreach ($macros[0] as $macro) {
-                if (!self::allowedHomeMacro($macro, $widgets)) {
+                if (self::allowedHomeMacro($macro, $widgets)) {
+                    continue;
+                }
+                // a widget this website does not have yet (a theme made for a newer GCMS 15, e.g. PROMPTPAY)
+                if (preg_match('/^\{WIDGET_([A-Z]+)(?:[_\s]+[^}]*)?\}$/', $macro, $w) && !in_array($w[1], self::FORBIDDEN_WIDGETS, true)) {
+                    $this->fail('home.html: the widget {widget} is not on this website — update GCMS to the latest version, then import the theme again', ['widget' => $w[1]]);
+                } else {
                     $this->fail('home.html: macro {macro} is not allowed', ['macro' => mb_substr($macro, 0, 60)]);
                 }
             }
