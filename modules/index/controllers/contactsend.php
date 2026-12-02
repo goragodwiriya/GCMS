@@ -63,6 +63,9 @@ class Controller extends ApiController
                 $subject = $request->post('contact_detail')->topic(200);
             }
             $message = trim($request->post('contact_message')->textarea());
+            // the widget's own extra field ({WIDGET_CONTACT extra=…}) with the label the visitor saw
+            $extra = $request->post('contact_extra')->topic(200);
+            $extraLabel = $request->post('contact_extra_label')->topic(100);
 
             // Validation
             $errors = [];
@@ -93,7 +96,7 @@ class Controller extends ApiController
                 'PHONE' => $phone === '' ? '-' : $phone,
                 'SUBJECT' => $subject === '' ? '-' : $subject,
                 // textarea() เก็บ < > \ { } $ เป็น entity — คืนเป็นข้อความที่พิมพ์จริง render() ของแม่แบบ escape ให้เองรอบเดียว
-                'MESSAGE' => \Kotchasan\Text::untextarea($message)
+                'MESSAGE' => ($extra === '' ? '' : ($extraLabel === '' ? '' : $extraLabel.': ').$extra."\n\n").\Kotchasan\Text::untextarea($message)
             ], [
                 'replyTo' => $name.'<'.$email.'>'
             ]);
