@@ -182,6 +182,16 @@ if (defined('ROOT_PATH')) {
             }
 
             // =================================================================
+            // ล้างแคชของ query — ตัวปรับรุ่นเขียนผ่าน PDO ของตัวเอง แคชจึงไม่รู้ว่าข้อมูลเปลี่ยน
+            // (ข้ามเมื่อรันจาก cli-upgrade.php --db= เพราะเป็นฐานทดสอบ)
+            // =================================================================
+            if (!isset($db_config_override)) {
+                include_once ROOT_PATH.'Kotchasan/Cache/CacheInterface.php';
+                include_once ROOT_PATH.'Kotchasan/Cache/FileCache.php';
+                (new \Kotchasan\Cache\FileCache(ROOT_PATH.'datas/cache/', 3600, false))->clear();
+            }
+
+            // =================================================================
             // นับใหม่แล้วเทียบให้ผู้ใช้เห็นเองว่าข้อมูลไม่หาย
             // =================================================================
             $counts_after = countRows($db, prefixTables($db, $db_config['prefix']));

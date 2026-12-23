@@ -58,10 +58,10 @@ class Model extends \Kotchasan\Model
             $result->visited++;
             $query->saveCache($result);
             // Increment visited count atomically
-            \Kotchasan\DB::create()->increment(
+            \Index\Counter\Model::addViews(
                 'index',
                 [['id', $result->index_id], ['module_id', $result->module_id]],
-                'visited'
+                ['visited']
             );
 
             // return data
@@ -92,7 +92,7 @@ class Model extends \Kotchasan\Model
         // get detail
         $detail = $db->first('index_detail', [['id', $index_id], ['module_id', $module_id], ['language', [LANGUAGE, '']]], ['detail']);
         // Increment view counter
-        $db->increment('index', [['id', $index_id], ['module_id', $module_id], ['index', 1]], ['visited', 'visited_today']);
+        \Index\Counter\Model::addViews('index', [['id', $index_id], ['module_id', $module_id], ['index', 1]], ['visited', 'visited_today']);
         // return detail
         return $detail ? $detail->detail : '';
     }

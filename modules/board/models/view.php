@@ -74,7 +74,7 @@ class Model extends \Kotchasan\Model
         $result->category_name = $categories[LANGUAGE] ?? $categories[''] ?? '';
 
         // Increment view counter atomically to avoid race conditions
-        \Kotchasan\DB::create()->increment('board_q', ['id', $result->id], ['visited']);
+        \Index\Counter\Model::addViews('board_q', ['id', $result->id], ['visited']);
 
         // Get all replies
         $replies = static::createQuery()

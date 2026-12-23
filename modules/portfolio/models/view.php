@@ -8,7 +8,6 @@
 
 namespace Portfolio\View;
 
-use Kotchasan\Database\Sql;
 use Kotchasan\Http\Request;
 
 /**
@@ -42,7 +41,7 @@ class Model extends \Kotchasan\Model
             return null;
         }
 
-        static::createDB()->update('portfolio', ['id', $item->id], ['visited' => Sql::create('visited+1')]);
+        \Index\Counter\Model::addViews('portfolio', ['id', $item->id], ['visited']);
 
         foreach ($item as $key => $value) {
             $index->$key = $value;

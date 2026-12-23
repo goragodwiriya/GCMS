@@ -59,14 +59,9 @@ class Model extends \Kotchasan\Model
         // assigned to itself so its ON UPDATE CURRENT_TIMESTAMP does not turn
         // it into "last viewed".
         $product->visited = (int) $product->visited + 1;
-        static::createQuery()
-            ->update('product')
-            ->set([
-                'visited' => \Kotchasan\Database\Sql::raw('`visited` + 1'),
-                'updated_at' => \Kotchasan\Database\Sql::raw('`updated_at`')
-            ])
-            ->where(['id', $product->id])
-            ->execute();
+        \Index\Counter\Model::addViews('product', ['id', $product->id], ['visited'], [
+            'updated_at' => \Kotchasan\Database\Sql::raw('`updated_at`')
+        ]);
 
         $product->images = \Product\Write\Model::getImages($product->id, $module_id);
         $product->variants = self::getVariantsForDisplay($product->id, $module_id);

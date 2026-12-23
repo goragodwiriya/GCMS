@@ -81,14 +81,14 @@ class Model
         $row = $db->first('counter', ['date', $today], ['id']);
 
         if ($row) {
-            // Atomically increment page-view columns
-            $db->increment('counter', ['date', $today], ['visited', 'pages_view']);
-            // Increment unique-visitor counter only once per session per day
-            if ($is_unique) {
-                $db->increment('counter', ['date', $today], 'counter');
-            }
-            // Update the last-hit timestamp
-            $db->update('counter', ['date', $today], ['time' => time()]);
+            // Page views always, the unique-visitor counter once per session per day,
+            // and the last-hit timestamp — one atomic UPDATE
+            self::addViews(
+                'counter',
+                ['date', $today],
+                $is_unique ? ['visited', 'pages_view', 'counter'] : ['visited', 'pages_view'],
+                ['time' => time()]
+            );
         } else {
             // First hit of the day — insert a fresh row
             $db->insert('counter', [
@@ -101,5 +101,33 @@ class Model
         }
 
         return $is_new_day;
+    }
+
+    /**
+     * Add 1 to view-count columns without emptying the query cache.
+     *
+     * Every write empties the site's whole query cache, and these run on every page
+     * view, so through DB::increment() no cached query ever lived to be read. Only for
+     * numbers that may show a little late in a cached list; anything a visitor must
+     * see at once (content, stock, orders) goes through the ordinary writes.
+     *
+     * @param string $table
+     * @param array  $where
+     * @param array  $columns columns to add 1 to
+     * @param array  $set     other column => value to write along with them
+     *
+     * @return void
+     */
+    public static function addViews($table, array $where, array $columns, array $set = [])
+    {
+        foreach ($columns as $column) {
+            $set[$column] = \Kotchasan\Database\Sql::raw('`'.$column.'` + 1');
+        }
+        \Kotchasan\Model::createQuery()
+            ->update($table)
+            ->set($set)
+            ->where($where)
+            ->keepQueryCache()
+            ->execute();
     }
 }

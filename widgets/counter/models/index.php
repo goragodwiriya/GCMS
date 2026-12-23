@@ -53,7 +53,8 @@ class Index
                 .'SUM(visited) AS total'
             )
             ->from('counter')
-            ->cacheOn()
+            // page views no longer empty the cache: at most a minute behind
+            ->cache(60)
             ->first();
 
         return (object) [

@@ -29,12 +29,20 @@ class Config extends \Kotchasan\Config
      */
     public $web_url = '';
     /**
+     * ค่าเริ่มต้นเดิมของ cache_expire — หน้าตั้งค่าทั่วไปบันทึกค่านี้ลง settings/config.php ทุกครั้งที่กดบันทึก
+     * แม้ไม่มีใครเลือก จึงถือว่าเป็น "ไม่ได้ตั้ง" และใช้ค่าเริ่มต้นปัจจุบันแทน
+     */
+    const OLD_CACHE_EXPIRE = 5;
+    /**
      * กำหนดอายุของแคช (วินาที)
      * 0 หมายถึงไม่มีการใช้งานแคช
      *
+     * ทุกการบันทึกผ่านระบบล้างแคชทันที อายุนี้จึงมีผลเฉพาะตัวเลขคนเข้าชมในรายการ
+     * และข้อมูลที่แก้จากนอกระบบ (เช่นแก้ฐานข้อมูลโดยตรง)
+     *
      * @var int
      */
-    public $cache_expire = 5;
+    public $cache_expire = 300;
     /**
      * สีของสมาชิกตามสถานะ
      *
@@ -540,4 +548,15 @@ class Config extends \Kotchasan\Config
      * @var string
      */
     public $ai_chat_console_cleared_message = 'Console cleared. Try asking about articles, quick answers, or current chat capabilities.';
+
+    /**
+     * Load settings/config.php, then replace the old default cache lifetime it may hold
+     */
+    protected function __construct()
+    {
+        parent::__construct();
+        if ((int) $this->cache_expire === self::OLD_CACHE_EXPIRE) {
+            $this->cache_expire = get_class_vars(static::class)['cache_expire'];
+        }
+    }
 }

@@ -54,7 +54,9 @@ class Index extends \Kotchasan\Model
             return [];
         }
 
-        $today = time();
+        // Whole minutes: the time is part of the cache key, and to the second no
+        // cached result was ever read again
+        $today = time() - time() % 60;
         $query = static::createQuery()
             ->select('id', 'name', 'text', 'type', 'url', 'target', 'logo', 'description')
             ->from('textlink')
