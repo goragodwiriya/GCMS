@@ -141,6 +141,12 @@ class Controller extends \Kotchasan\Controller
                 ];
             }
         }
+        // มีแต่ alias = Router ไม่พบชื่อโมดูลใน URL (/no-such-page /about.php /ภาษาไทย) ชื่อโมดูลมีได้แค่
+        // a-z0-9 จึงไม่มีหน้านี้แน่นอน → 404 · เดิมถือว่า "ไม่ระบุโมดูล" ได้หน้าแรกพร้อมสถานะ 200
+        // เครื่องมือค้นหาจึงเก็บหน้าแรกซ้ำในทุก URL ที่พิมพ์ผิด
+        if (empty($modules['module']) && isset($modules['alias']) && $modules['alias'] !== '') {
+            return null;
+        }
         // true = หน้าระดับโฟลเดอร์ของโมดูล (tag, calendar) ไม่ผูกกับโมดูลที่ติดตั้งตัวใดตัวหนึ่ง
         $ownerPage = false;
         // Check the called module
