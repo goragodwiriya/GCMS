@@ -30,9 +30,9 @@ class Config extends \Kotchasan\Config
     public $web_url = '';
     /**
      * ค่าเริ่มต้นเดิมของ cache_expire — หน้าตั้งค่าทั่วไปบันทึกค่านี้ลง settings/config.php ทุกครั้งที่กดบันทึก
-     * แม้ไม่มีใครเลือก จึงถือว่าเป็น "ไม่ได้ตั้ง" และใช้ค่าเริ่มต้นปัจจุบันแทน
+     * แม้ไม่มีใครเลือก จึงถือว่าเป็น "ไม่ได้ตั้ง" และใช้ค่าเริ่มต้นปัจจุบันแทน (5 รุ่นล่าสุดก่อน 300 · 10 รุ่นก่อนหน้า)
      */
-    const OLD_CACHE_EXPIRE = 5;
+    const OLD_CACHE_EXPIRE = [5, 10];
     /**
      * กำหนดอายุของแคช (วินาที)
      * 0 หมายถึงไม่มีการใช้งานแคช
@@ -577,7 +577,7 @@ class Config extends \Kotchasan\Config
     protected function __construct()
     {
         parent::__construct();
-        if ((int) $this->cache_expire === self::OLD_CACHE_EXPIRE) {
+        if (in_array((int) $this->cache_expire, self::OLD_CACHE_EXPIRE, true)) {
             $this->cache_expire = get_class_vars(static::class)['cache_expire'];
         }
     }
