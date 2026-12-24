@@ -85,7 +85,7 @@ class Controller extends ApiController
 
             // Return user details with options
             return $this->successResponse([
-                'data' => $user,
+                'data' => \Index\Auth\Model::sanitizeUserData($user),
                 'options' => [
                     'sex' => \Gcms\Controller::getGenderOptions(),
                     'province' => \Gcms\Controller::getProvinceOptions(),
