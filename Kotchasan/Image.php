@@ -17,6 +17,11 @@ namespace Kotchasan;
 class Image
 {
     /**
+     * @var int Largest width x height that is resized, about 50 megapixels (a phone's full-size photo)
+     */
+    const MAX_PIXELS = 52000000;
+
+    /**
      * @var int Image quality (0-100) for JPEG or WEBP. Default is 75.
      */
     public static $quality = 75;
@@ -44,6 +49,9 @@ class Image
         if ($info === false) {
             throw new \RuntimeException('Invalid image file: '.basename((string) $source));
         }
+        if (!self::canOpen($info)) {
+            throw new \RuntimeException('The picture has too many pixels, make it smaller and try again');
+        }
         switch ($info['mime']) {
         case 'image/gif':
             return imagecreatefromgif($source);
@@ -59,6 +67,17 @@ class Image
         default:
             throw new \RuntimeException('Unsupported image type: '.$info['mime']);
         }
+    }
+
+    /**
+     * Check the size of a picture. Call it before imagecreatefrom...()
+     *
+     * @param array $info Result of getimagesize()
+     * @return bool
+     */
+    public static function canOpen(array $info)
+    {
+        return $info[0] > 0 && $info[1] > 0 && $info[0] * $info[1] <= self::MAX_PIXELS;
     }
 
     /**
@@ -94,7 +113,7 @@ class Image
         }
 
         $img_info = getimagesizefromstring($imageData);
-        if ($img_info === false) {
+        if ($img_info === false || !self::canOpen($img_info)) {
             return false;
         }
 

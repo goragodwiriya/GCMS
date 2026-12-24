@@ -585,7 +585,8 @@ class Model extends \Kotchasan\KBase
         if ($file === null || !function_exists('imagecreatefromstring')) {
             return [];
         }
-        $image = @imagecreatefromstring((string) file_get_contents($file));
+        $info = @getimagesize($file);
+        $image = $info && \Kotchasan\Image::canOpen($info) ? @imagecreatefromstring((string) file_get_contents($file)) : false;
         if ($image === false) {
             return [];
         }
