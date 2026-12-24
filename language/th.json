@@ -3848,6 +3848,7 @@
     "The password is shown only once": "รหัสผ่านแสดงเพียงครั้งเดียว กรุณาจดไว้",
     "The password is shown only once — copy it before closing the message": "รหัสผ่านแสดงครั้งเดียว — คัดลอกไว้ก่อนปิดกล่องข้อความ",
     "The personnel module to list, e.g. personnel": "โมดูลบุคลากรที่จะแสดงรายการ เช่น personnel",
+    "The picture has too many pixels, make it smaller and try again": "รูปนี้กว้าง × สูงเกินไป ย่อรูปก่อนแล้วลองใหม่",
     "The pretty URL for servers that support mod_rewrite": "ตั้งค่า URL แบบสวยงาม สำหรับเซิร์ฟเวอร์ที่รองรับการใช้งาน mod_rewrite",
     "The PromptPay ID (phone number or national ID) to receive payments": "หมายเลข PromptPay (หมายเลขโทรศัพท์หรือหมายเลขบัตรประชาชน) เพื่อรับการชำระเงิน",
     "The request body must be JSON": "ต้องส่ง body เป็น JSON",
