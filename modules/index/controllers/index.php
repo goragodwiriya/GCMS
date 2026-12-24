@@ -42,6 +42,20 @@ class Controller extends \Web\Controller
     private $isAdmin;
 
     /**
+     * Modules whose pages hold nothing but public content. Left out on purpose:
+     * member forms, shop and payment, grades, courses, received documents.
+     */
+    private const PUBLIC_MODULES = ['Home', 'Index', 'Document', 'Board', 'Gallery', 'Video',
+        'Portfolio', 'Event', 'Download', 'Personnel'];
+
+    /**
+     * A page of PUBLIC_MODULES read by somebody who is not logged in
+     *
+     * @var bool
+     */
+    private $publicPage = false;
+
+    /**
      * Main website page (index.html)
      * Returns HTML
      *
@@ -99,6 +113,8 @@ class Controller extends \Web\Controller
             // Load all widgets
             Gcms::$widget = \Index\Widget\Controller::load();
             if (!empty($modules)) {
+                $this->publicPage = !$login && $modules->className !== 'Index\Member\Controller'
+                    && in_array(strtok($modules->className, '\\'), self::PUBLIC_MODULES, true);
                 // Load the calling module
                 $page = createClass($modules->className)->{$modules->method}($request, $modules->module);
             }
@@ -417,6 +433,14 @@ class Controller extends \Web\Controller
 
         if (isset($page->status) && $page->status == 404) {
             $response = $response->withStatus(404)->withAddedHeader('Status', '404 Not Found');
+        }
+        if ($this->publicPage && !$partial && !headers_sent()) {
+            // session_start() sends no-store with every page, which keeps it out of the browser's
+            // back/forward cache. Still asked for again on every visit (no-cache), never kept by a
+            // proxy (private); after a login or a language change the kept copy no longer matches
+            // (Vary), and js/main.js reloads a page restored from the back/forward cache
+            header('Cache-Control: private, no-cache');
+            header('Vary: Cookie', false);
         }
         $menu = isset($page->module) ? $page->module : 'home';
         if ($partial) {

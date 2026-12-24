@@ -1,3 +1,26 @@
+// A page restored by the Back/Forward button (back/forward cache) looks as it did when it
+// was left. Reload it when the reader has logged in or out or changed the language since,
+// or when PageNavigator had put another page in it (that page may hold personal data).
+(() => {
+    const state = () => {
+        let user = false;
+        try {
+            user = localStorage.getItem('auth_user') !== null;
+        } catch (e) {
+            // storage is blocked: compare the rest
+        }
+        const lang = document.cookie.match(/(?:^|; )my_lang=([^;]*)/);
+
+        return [location.pathname + location.search, user, lang ? lang[1] : ''].join('|');
+    };
+    const loaded = state();
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted && state() !== loaded) {
+            location.reload();
+        }
+    });
+})();
+
 document.addEventListener('DOMContentLoaded', async () => {
   try {
     // Initialize framework
