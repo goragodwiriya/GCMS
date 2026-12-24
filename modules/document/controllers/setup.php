@@ -122,6 +122,31 @@ class Controller extends \Gcms\Table
     }
 
     /**
+     * The module of a bulk action when this login may manage it: a status allowed on the
+     * module's Settings page, or the can_approve permission
+     *
+     * @param Request $request
+     * @param object  $login
+     *
+     * @return object|null
+     */
+    private function managedModule(Request $request, $login)
+    {
+        // required: without an id getModuleWithConfig() falls back to the first module
+        $moduleId = $request->request('module_id')->toInt();
+        if ($moduleId <= 0 || !ApiController::isNotDemoMode($login)) {
+            return null;
+        }
+        $module = \Index\Module\Model::getModuleWithConfig('document', $moduleId);
+        if (!$module) {
+            return null;
+        }
+
+        return \Web\Login::checkStatus($login, $module->config, ['can_approve'])
+            || ApiController::hasPermission($login, ['can_approve']) ? $module : null;
+    }
+
+    /**
      * Handle delete action
      *
      * @param Request $request
@@ -131,12 +156,13 @@ class Controller extends \Gcms\Table
      */
     protected function handleDeleteAction(Request $request, $login)
     {
-        if (!ApiController::canModify($login, ['can_approve'])) {
+        $module = $this->managedModule($request, $login);
+        if (!$module) {
             return $this->errorResponse('Permission required', 403);
         }
 
         $ids = $request->request('ids', [])->toInt();
-        $removed = \Document\Setup\Model::remove($ids);
+        $removed = \Document\Setup\Model::remove($ids, (int) $module->id);
 
         if (empty($removed)) {
             return $this->errorResponse('Delete action failed', 400);
@@ -173,7 +199,8 @@ class Controller extends \Gcms\Table
      */
     protected function handleStatusAction(Request $request, $login)
     {
-        if (!ApiController::canModify($login, ['can_approve'])) {
+        $module = $this->managedModule($request, $login);
+        if (!$module) {
             return $this->errorResponse('Permission required', 403);
         }
 
@@ -185,7 +212,7 @@ class Controller extends \Gcms\Table
             $value = (int) $match[2];
 
             if (in_array($column, ['published'])) {
-                \Document\Setup\Model::updateStatus($ids, $column, $value);
+                \Document\Setup\Model::updateStatus($ids, $column, $value, (int) $module->id);
                 \Index\Log\Model::add(0, 'document', 'Document', 'Update Article ID(s): '.implode(', ', $ids).' '.$column.'='.$value, $login->id);
                 return $this->redirectResponse('reload', 'Updated successfully');
             }

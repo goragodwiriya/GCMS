@@ -79,10 +79,11 @@ class Model extends \Kotchasan\Model
      * Delete topics and all their replies
      *
      * @param array $ids
+     * @param int   $moduleId only topics of this module
      *
      * @return int Number deleted
      */
-    public static function remove($ids)
+    public static function remove($ids, $moduleId)
     {
         if (empty($ids)) {
             return 0;
@@ -93,11 +94,10 @@ class Model extends \Kotchasan\Model
 
         foreach ($ids as $id) {
             $id = (int) $id;
-            // Delete all replies first
-            $db->delete('board_r', ['index_id', $id], 0);
-            // Delete topic
-            $result = $db->delete('board_q', ['id', $id], 1);
+            // Delete topic, then its replies
+            $result = $db->delete('board_q', [['id', $id], ['module_id', (int) $moduleId]], 1);
             if ($result > 0) {
+                $db->delete('board_r', ['index_id', $id], 0);
                 $removed++;
             }
         }
@@ -111,10 +111,11 @@ class Model extends \Kotchasan\Model
      * @param array  $ids
      * @param string $column
      * @param int    $value
+     * @param int    $moduleId only topics of this module
      *
      * @return bool
      */
-    public static function updateStatus($ids, $column, $value)
+    public static function updateStatus($ids, $column, $value, $moduleId)
     {
         if (empty($ids)) {
             return false;
@@ -123,7 +124,7 @@ class Model extends \Kotchasan\Model
         $db = \Kotchasan\DB::create();
 
         foreach ($ids as $id) {
-            $db->update('board_q', ['id', (int) $id], [$column => (int) $value]);
+            $db->update('board_q', [['id', (int) $id], ['module_id', (int) $moduleId]], [$column => (int) $value]);
         }
 
         return true;

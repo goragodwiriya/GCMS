@@ -77,7 +77,7 @@ class Model extends \Kotchasan\Model
      *
      * @return int Number deleted
      */
-    public static function remove($ids)
+    public static function remove($ids, $moduleId)
     {
         if (empty($ids)) {
             return 0;
@@ -88,7 +88,7 @@ class Model extends \Kotchasan\Model
             ->from('index_detail D')
             ->join('index I', [['I.id', 'D.id'], ['I.index', 0]])
             ->join('modules M', [['M.id', 'I.module_id'], ['M.owner', 'document']])
-            ->where(['D.id', $ids])
+            ->where([['D.id', $ids], ['I.module_id', (int) $moduleId]])
             ->fetchAll();
 
         $db = \Kotchasan\DB::create();
@@ -109,10 +109,11 @@ class Model extends \Kotchasan\Model
      * @param array  $ids
      * @param string $column
      * @param int    $value
+     * @param int    $moduleId only articles of this module
      *
      * @return bool
      */
-    public static function updateStatus($ids, $column, $value)
+    public static function updateStatus($ids, $column, $value, $moduleId)
     {
         if (empty($ids)) {
             return false;
@@ -121,7 +122,7 @@ class Model extends \Kotchasan\Model
         $db = \Kotchasan\DB::create();
 
         foreach ($ids as $id) {
-            $db->update('index', ['id', $id], [$column => $value]);
+            $db->update('index', [['id', (int) $id], ['module_id', (int) $moduleId], ['index', 0]], [$column => $value]);
         }
 
         return true;
